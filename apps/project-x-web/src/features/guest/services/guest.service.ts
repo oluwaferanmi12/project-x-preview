@@ -11,7 +11,7 @@ export const getPublishedListings = async ({
   page: number;
   pageSize?: number;
 }): Promise<GuestPropertyListing[]> => {
-  const result = await apiClient.get("/properties", {
+  const result = await apiClient.get("/available-properties", {
     params: { status: "PUBLISHED", page, pageSize },
   });
   return result.data.data;
