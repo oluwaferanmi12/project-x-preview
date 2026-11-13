@@ -55,3 +55,20 @@ export interface Coverage {
   imageUrl: string;
   availableListingCount: number;
 }
+
+/**
+ * Filters for GET /available-properties. The keys match the API's query
+ * params and the /available-properties page URL, so one set of names is used
+ * everywhere. Leave a key out to not filter by it.
+ */
+export interface AvailablePropertyFilters {
+  stateId?: string;
+  lgaId?: string;
+  neighbourhood?: string;
+  propertyTypeIds?: string[];
+  bedroomCounts?: number[];
+  bathroomCounts?: number[];
+  toiletCounts?: number[];
+  minRent?: number;
+  maxRent?: number;
+}

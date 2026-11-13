@@ -6,11 +6,25 @@ import {
   getPublishedListing,
   getPublishedListings,
 } from "../services/guest.service";
+import type { Coords } from "@/context/CurrentLocationContext";
+import type { AvailablePropertyFilters } from "../guest.types";
 
-export const useGetPublishedListings = (page: number) => {
+export const useGetPublishedListings = (
+  page: number,
+  {
+    filters = {},
+    near = null,
+    enabled = true,
+  }: {
+    filters?: AvailablePropertyFilters;
+    near?: Coords | null;
+    enabled?: boolean;
+  } = {},
+) => {
   return useQuery({
-    queryKey: ["guest-listings", page],
-    queryFn: () => getPublishedListings({ page }),
+    queryKey: ["guest-listings", page, filters, near],
+    queryFn: () => getPublishedListings({ page, filters, near }),
+    enabled,
     placeholderData: keepPreviousData,
     meta: { errorTitle: "Could not load properties" },
   });

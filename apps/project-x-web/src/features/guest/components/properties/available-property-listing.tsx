@@ -1,16 +1,36 @@
 import { Container, Text } from "@repo/ui";
 import { PropertyCardSkeleton } from "@/features/home-owner/properties/components/property-card-skeleton";
+import { useCurrentLocation } from "@/context/CurrentLocationContext";
+import type { AvailablePropertyFilters } from "../../guest.types";
 import { useGetPublishedListings } from "../../hooks/guest.hooks";
+import { hasActiveFilters } from "../../guest.utils";
 import { PropertyListingCard } from "../homepage/property-listing-card";
 
 const SKELETON_COUNT = 8;
 const GRID_CLASS =
   "grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4";
 
-export const AvailablePropertyListing = () => {
-  const { data: properties, isLoading, isError } = useGetPublishedListings(1);
+export const AvailablePropertyListing = ({
+  filters,
+}: {
+  filters?: AvailablePropertyFilters;
+}) => {
+  const { coords, permission, loading } = useCurrentLocation();
+  // Wait until we know whether there's a location to send, so a visitor who
+  // already allowed it doesn't get the list loaded twice (without, then with).
+  const locationReady =
+    permission !== "unknown" && !(permission === "granted" && loading);
+  const {
+    data: properties,
+    isPending,
+    isError,
+  } = useGetPublishedListings(1, {
+    filters,
+    near: coords,
+    enabled: locationReady,
+  });
 
-  return isLoading ? (
+  return isPending ? (
     <Container className={GRID_CLASS}>
       {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
         <PropertyCardSkeleton key={index} />
@@ -26,7 +46,9 @@ export const AvailablePropertyListing = () => {
     <Text variant="body-sm" tone="secondary" className="py-16 text-center">
       {isError
         ? "We couldn't load properties right now. Please try again."
-        : "No properties are available yet."}
+        : filters && hasActiveFilters(filters)
+          ? "No properties match your search. Try removing a filter."
+          : "No properties are available yet."}
     </Text>
   );
 };

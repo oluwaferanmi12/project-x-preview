@@ -1,33 +1,36 @@
-import React from 'react'
-import { FilterPanel } from './filter-panel'
-import { Button, Checkbox, Container, Text } from '@repo/ui'
-import { Col, Row } from 'antd'
-import { Check } from '@repo/icons'
+import { useState } from "react";
+import { Button, Container, Text } from "@repo/ui";
+import { Check } from "@repo/icons";
+import { FilterPanel } from "./filter-panel";
+import { CountOptions } from "./count-options";
 
-export const BedroomPanel = () => {
-    return (
-        <FilterPanel size='large'>
-            <Container className='mb-4'>
-                <Text variant='h5' tone='primary'>
-                    Select number of bedrooms
-                </Text>
-            </Container>
-            <Container>
-                <Row gutter={[16, 16]}>
-                    <Col lg={8} xs={12}>
-                        <Container className='bg-background px-3 py-3.5 flex gap-3 items-center rounded-lg'>
-                            <Checkbox checked={false} onChange={() => { }} />
-                            <Text variant='action-label' tone='primary'>Any</Text>
-                        </Container>
-                    </Col>
-                </Row>
-                <Container className='mt-4'>
-                    <Button variant='secondary' rightIcon={<Check size={20} className='text-inverted' />} className='w-full' >
-                        Apply
-                    </Button>
-                </Container>
+export const BedroomPanel = ({
+  value,
+  onApply,
+}: {
+  value: number[];
+  onApply: (value: number[]) => void;
+}) => {
+  const [selected, setSelected] = useState(value);
 
-            </Container>
-        </FilterPanel>
-    )
-}
+  return (
+    <FilterPanel size="large">
+      <Container className="mb-4">
+        <Text variant="h5" tone="primary">
+          Select number of bedrooms
+        </Text>
+      </Container>
+      <CountOptions value={selected} onChange={setSelected} />
+      <Container className="mt-4">
+        <Button
+          variant="secondary"
+          rightIcon={<Check size={20} className="text-inverted" />}
+          className="w-full"
+          onClick={() => onApply(selected)}
+        >
+          Apply
+        </Button>
+      </Container>
+    </FilterPanel>
+  );
+};
