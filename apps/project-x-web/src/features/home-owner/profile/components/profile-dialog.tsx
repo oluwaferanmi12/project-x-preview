@@ -12,15 +12,25 @@ import { Button, Container, Text } from "@repo/ui";
 import type { DialogType, ProfileFormValues } from "../types/profile.types";
 import { passwordRequirements } from "../profile.constants";
 import { ChangePasswordFields } from "./change-password-fields";
-import { EditProfileFields } from "./edit-profile-fields";
+import {
+  EditProfileFields,
+  type EditProfileFieldOptions,
+} from "./edit-profile-fields";
 
 type ProfileDialogProps = {
   type: DialogType;
   onClose: () => void;
   profileValues: ProfileFormValues;
+  /** Tweaks the "Edit your profile" fields (e.g. for renters). */
+  editFieldOptions?: EditProfileFieldOptions;
 };
 
-export function ProfileDialog({ type, onClose, profileValues }: ProfileDialogProps) {
+export function ProfileDialog({
+  type,
+  onClose,
+  profileValues,
+  editFieldOptions,
+}: ProfileDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -104,7 +114,12 @@ export function ProfileDialog({ type, onClose, profileValues }: ProfileDialogPro
               onPasswordChange={setPassword}
             />
           )}
-          {type === "profile" && <EditProfileFields defaultValues={profileValues} />}
+          {type === "profile" && (
+            <EditProfileFields
+              defaultValues={profileValues}
+              {...editFieldOptions}
+            />
+          )}
           {isDelete && (
             <>
               <Text
