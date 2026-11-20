@@ -3,8 +3,13 @@ import { LogoutIcon } from "@repo/icons";
 import { Container, Text } from "@repo/ui";
 import React from "react";
 
-export const LogoutWrapper = () => {
-  const { mutate, isPending } = useLogout();
+export const LogoutWrapper = ({
+  redirectTo,
+}: {
+  /** Where to land after signing out; defaults to the owner login. */
+  redirectTo?: string;
+}) => {
+  const { mutate, isPending } = useLogout(undefined, redirectTo);
   return (
     <Container
       as="button"

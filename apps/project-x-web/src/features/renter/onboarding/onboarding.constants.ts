@@ -3,10 +3,6 @@ import type { RenterPreferences } from "./onboarding.types";
 
 export const PREFERENCE_STEP_COUNT = 5;
 
-// TODO: set to the "Find properties made for you" illustration once it is
-// exported (e.g. "/renter/get-started-illustration.png" in /public).
-export const GET_STARTED_ILLUSTRATION: string | null = null;
-
 export const EMPTY_PREFERENCES: RenterPreferences = {
   stateId: "",
   lgaId: "",

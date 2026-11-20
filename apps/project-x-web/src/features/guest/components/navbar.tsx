@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
 import { useAuthStore } from "@/store/useAuthStore";
 import { NavbarProfileActions } from "./navbar-profile-actions";
+import { RenterMobileDrawer } from "@/features/renter/navigation/renter-mobile-drawer";
 
 // "List a property" → home-owner auth flow; "Rent a home" → renter auth flow.
 const LIST_PROPERTY_ROUTE = "/login";
@@ -91,7 +92,16 @@ export const Navbar = () => {
         </Container>
       </GeneralSpacer>
 
-      {open && (
+      {isSignedIn ? (
+        <RenterMobileDrawer
+          open={open}
+          onClose={() => setOpen(false)}
+          onNavigate={goTo}
+          siteLinks={NAV_ITEMS}
+        />
+      ) : null}
+
+      {open && !isSignedIn && (
         <Container className="absolute inset-x-0 top-full z-50 border-t border-line bg-surface pb-5 shadow-lg lg:hidden">
           <GeneralSpacer>
             <Container className="flex flex-col pt-2">

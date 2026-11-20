@@ -27,13 +27,24 @@ export type ProfileDropdownItem = {
 
 type ProfileDropdownProps = {
   children: React.ReactNode;
+  /** Menu entries; defaults to the home-owner menu. */
+  items?: ProfileDropdownItem[];
+  /** Replaces the default purple name header. */
+  header?: React.ReactNode;
+  /** Where to land after signing out. */
+  logoutRedirectTo?: string;
 };
 
-export const ProfileDropdown = ({ children }: ProfileDropdownProps) => {
+export const ProfileDropdown = ({
+  children,
+  items: customItems,
+  header,
+  logoutRedirectTo,
+}: ProfileDropdownProps) => {
   const router = useRouter();
   const { isDark, toggleTheme } = useTheme();
 
-  const items: ProfileDropdownItem[] = [
+  const defaultItems: ProfileDropdownItem[] = [
     {
       key: "profile",
       label: "Profile",
@@ -63,6 +74,7 @@ export const ProfileDropdown = ({ children }: ProfileDropdownProps) => {
       ),
     },
   ];
+  const items = customItems ?? defaultItems;
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
 
@@ -97,9 +109,11 @@ export const ProfileDropdown = ({ children }: ProfileDropdownProps) => {
             transition={{ duration: 0.15, ease: "easeOut" }}
             className="absolute right-0 mt-2 w-60 rounded-3xl pb-4 shadow-lg overflow-hidden z-50 bg-surface"
           >
-            <Container className="h-21.5 px-4 py-3.5 bg-p200">
-              <ProfileNameWrapper />
-            </Container>
+            {header ?? (
+              <Container className="h-21.5 px-4 py-3.5 bg-p200">
+                <ProfileNameWrapper />
+              </Container>
+            )}
             <Container className="flex flex-col gap-4 py-4">
               {items.map((item) => (
                 <Container
@@ -128,7 +142,7 @@ export const ProfileDropdown = ({ children }: ProfileDropdownProps) => {
             <Container className="px-4 py-2.5 border-t mb-3 border-b border-t-line border-b-line">
               <ProfileSwitchWrapper />
             </Container>
-            <LogoutWrapper />
+            <LogoutWrapper redirectTo={logoutRedirectTo} />
           </motion.div>
         )}
       </AnimatePresence>
