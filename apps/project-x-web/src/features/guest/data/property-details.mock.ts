@@ -18,6 +18,7 @@ export const getPropertyDetailsMock = (id: string): GuestPropertyDetails => ({
   period: "bi-annually",
   date: "5 Apr, 2026",
   location: "Oke-Baale Area, Osogbo, Osun State.",
+  isAddressShared: false,
   type: "Apartment/Flat",
   beds: 3,
   baths: 3,

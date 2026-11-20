@@ -29,6 +29,16 @@ export type ListingFilterKey =
 
 export type ListingFilters = Partial<Record<ListingFilterKey, string>>;
 
+/**
+ * A single published listing from GET /available-properties/{id}.
+ * When `exactAddressShared` is false the API nulls addressLine, landmark,
+ * latitude and longitude; state, LGA and neighbourhood stay visible.
+ */
+export interface GuestListingDetails extends ListingResponse {
+  exactAddressShared: boolean | null;
+  neighbourhood: string | null;
+}
+
 export type PropertyDetailsTab = "details" | "reviews";
 
 export interface GuestPropertyDetails {
@@ -37,6 +47,8 @@ export interface GuestPropertyDetails {
   period: "annually" | "bi-annually" | "monthly";
   date: string;
   location: string;
+  /** False when the owner/agent chose to keep the exact location private. */
+  isAddressShared: boolean;
   type: string;
   beds: number;
   baths: number;

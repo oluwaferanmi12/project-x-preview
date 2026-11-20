@@ -1,6 +1,7 @@
 import type { ListingResponse } from "@/features/home-owner/properties/types/property.types";
 import type {
   GalleryMedia,
+  GuestListingDetails,
   GuestPropertyDetails,
 } from "./guest.types";
 
@@ -32,8 +33,16 @@ const formatDate = (value: string | null) =>
       })
     : "";
 
-const formatLocation = (listing: ListingResponse) =>
-  [listing.addressLine, listing.lgaName, listing.stateName]
+const isAddressShared = (listing: GuestListingDetails) =>
+  listing.exactAddressShared !== false;
+
+// Private listings have no addressLine, so lead with the neighbourhood.
+const formatLocation = (listing: GuestListingDetails) =>
+  [
+    isAddressShared(listing) ? listing.addressLine : listing.neighbourhood,
+    listing.lgaName,
+    listing.stateName,
+  ]
     .filter(Boolean)
     .join(", ");
 
@@ -58,13 +67,14 @@ export const toGalleryMedia = (listing: ListingResponse): GalleryMedia[] => {
 };
 
 export const toGuestPropertyDetails = (
-  listing: ListingResponse,
+  listing: GuestListingDetails,
 ): GuestPropertyDetails => ({
   id: listing.id ?? "",
   price: listing.rentAmount ?? 0,
   period: PERIOD_MAP[listing.rentPaymentFrequency ?? "ANNUALLY"],
   date: formatDate(listing.createdAt),
   location: formatLocation(listing),
+  isAddressShared: isAddressShared(listing),
   type: listing.propertyTypeName ?? "",
   beds: listing.bedroomCount ?? 0,
   baths: listing.bathroomCount ?? 0,
@@ -72,11 +82,13 @@ export const toGuestPropertyDetails = (
   description: (listing.description ?? "").split(/\n+/).filter(Boolean),
   locationInfo: [
     { label: "State", value: listing.stateName ?? "-" },
+    { label: "Area", value: listing.neighbourhood ?? "-" },
     { label: "LGA", value: listing.lgaName ?? "-" },
-    ...(listing.shareAddressWithSeekers && listing.addressLine
+    // Only present when the owner/agent shared the exact address.
+    ...(isAddressShared(listing) && listing.addressLine
       ? [{ label: "Address", value: listing.addressLine }]
       : []),
-    ...(listing.landmark
+    ...(isAddressShared(listing) && listing.landmark
       ? [{ label: "Landmark", value: listing.landmark }]
       : []),
   ],
