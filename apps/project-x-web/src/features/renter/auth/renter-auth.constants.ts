@@ -32,8 +32,13 @@ export const RENTER_AUTH_ROUTES = {
   forgotPasswordVerify: "/renter/forgot-password-verify",
   createNewPassword: "/renter/create-new-password",
   recoverySuccess: "/renter/account-recovery-success",
+  getStarted: "/renter/get-started",
+  preferences: "/renter/get-started/preferences",
 } as const;
 
 // Where a signed-in renter lands. Registered renters keep browsing the
-// guest experience; update once the "Get Started" flow is designed.
+// guest experience, with their profile in the navbar.
 export const RENTER_HOME_ROUTE = "/";
+
+// "You can explore properties yourself" — skips the Get Started flow.
+export const RENTER_EXPLORE_ROUTE = "/available-properties";

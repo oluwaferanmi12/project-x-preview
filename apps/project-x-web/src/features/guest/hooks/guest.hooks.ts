@@ -6,11 +6,15 @@ import {
   getPublishedListing,
   getPublishedListings,
 } from "../services/guest.service";
+import type { ListingFilters } from "../guest.types";
 
-export const useGetPublishedListings = (page: number) => {
+export const useGetPublishedListings = (
+  page: number,
+  filters: ListingFilters = {},
+) => {
   return useQuery({
-    queryKey: ["guest-listings", page],
-    queryFn: () => getPublishedListings({ page }),
+    queryKey: ["guest-listings", page, filters],
+    queryFn: () => getPublishedListings({ page, filters }),
     placeholderData: keepPreviousData,
     meta: { errorTitle: "Could not load properties" },
   });

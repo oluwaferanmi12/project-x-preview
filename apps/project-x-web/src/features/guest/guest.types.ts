@@ -15,6 +15,20 @@ export interface GuestPropertyListing extends ListingResponse {
   neighbourhood: string;
 }
 
+/** Filters accepted by GET /available-properties (all optional). */
+export type ListingFilterKey =
+  | "stateId"
+  | "lgaId"
+  | "neighbourhood"
+  | "propertyTypeIds"
+  | "bedroomCounts"
+  | "bathroomCounts"
+  | "toiletCounts"
+  | "minRent"
+  | "maxRent";
+
+export type ListingFilters = Partial<Record<ListingFilterKey, string>>;
+
 export type PropertyDetailsTab = "details" | "reviews";
 
 export interface GuestPropertyDetails {

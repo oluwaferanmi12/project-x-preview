@@ -1,3 +1,5 @@
+import type { ListingFilterKey } from "./guest.types";
+
 export const PLACEHOLDER_IMAGE = "/guest/property-placeholder.png";
 
 // The coverage API's mapKey -> the map SVG's ISO 3166-2 id.
@@ -156,4 +158,16 @@ export const FAQ_ITEMS = [
     answer:
       "Listing costs depend on your plan. Visit our pricing page for the latest details.",
   },
+];
+
+export const LISTING_FILTER_KEYS: ListingFilterKey[] = [
+  "stateId",
+  "lgaId",
+  "neighbourhood",
+  "propertyTypeIds",
+  "bedroomCounts",
+  "bathroomCounts",
+  "toiletCounts",
+  "minRent",
+  "maxRent",
 ];

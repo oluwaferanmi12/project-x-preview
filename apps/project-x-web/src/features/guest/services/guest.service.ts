@@ -1,19 +1,21 @@
 import { apiClient } from "@/services";
 import type { ListingResponse } from "@/features/home-owner/properties/types/property.types";
-import { Coverage, GuestPropertyListing } from "../guest.types";
+import { Coverage, GuestPropertyListing, ListingFilters } from "../guest.types";
 
 export const LISTINGS_PAGE_SIZE = 10;
 
 export const getPublishedListings = async ({
   page,
   pageSize = LISTINGS_PAGE_SIZE,
+  filters = {},
 }: {
   page: number;
   pageSize?: number;
+  filters?: ListingFilters;
 }): Promise<GuestPropertyListing[]> => {
   // Public (no-auth) endpoint — only returns published listings.
   const result = await apiClient.get("/available-properties", {
-    params: { page, pageSize },
+    params: { ...filters, page, pageSize },
   });
   return result.data.data;
 };

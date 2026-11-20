@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { AuthStatus } from "../components/auth-status";
-import { RENTER_HOME_ROUTE } from "../renter-auth.constants";
+import { RENTER_AUTH_ROUTES } from "../renter-auth.constants";
 
 function RenterAccountCreatedScreen() {
   const router = useRouter();
@@ -12,7 +12,7 @@ function RenterAccountCreatedScreen() {
       title="Account created successfully"
       description="You can proceed into the application to begin exploring or listing properties"
       actionLabel="Get Started"
-      onAction={() => router.replace(RENTER_HOME_ROUTE)}
+      onAction={() => router.push(RENTER_AUTH_ROUTES.getStarted)}
     />
   );
 }

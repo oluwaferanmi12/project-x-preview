@@ -6,6 +6,8 @@ import { Button, Container, GeneralSpacer, Text } from "@repo/ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
+import { useAuthStore } from "@/store/useAuthStore";
+import { NavbarProfileActions } from "./navbar-profile-actions";
 
 // "List a property" → home-owner auth flow; "Rent a home" → renter auth flow.
 const LIST_PROPERTY_ROUTE = "/login";
@@ -27,6 +29,7 @@ export const Navbar = () => {
     router.push(route);
   };
   const isActive = (link: string) => !!link && pathname.startsWith(link);
+  const isSignedIn = useAuthStore((s) => s._hasHydrated && s.isAuthenticated);
 
   return (
     <Container className="sticky top-0 z-60 bg-surface py-4.5">
@@ -52,34 +55,39 @@ export const Navbar = () => {
             ))}
           </Container>
 
-          <Container className="hidden items-center gap-5 lg:flex">
+          {isSignedIn ? null : (
+            <Container className="hidden items-center gap-5 lg:flex">
+              <Button
+                variant="secondary"
+                shorter
+                title="List a property"
+                onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+              >
+                List a property
+              </Button>
+              <Button
+                shorter
+                title="Rent a home"
+                onClick={() => goTo(RENT_HOME_ROUTE)}
+              >
+                Rent a home
+              </Button>
+            </Container>
+          )}
+
+          <Container className="flex items-center gap-2">
+            {isSignedIn ? <NavbarProfileActions /> : null}
             <Button
-              variant="secondary"
+              variant="transparent"
               shorter
-              title="List a property"
-              onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              onClick={() => setOpen((prev) => !prev)}
+              className="text-primary lg:hidden"
             >
-              List a property
-            </Button>
-            <Button
-              shorter
-              title="Rent a home"
-              onClick={() => goTo(RENT_HOME_ROUTE)}
-            >
-              Rent a home
+              {open ? <CloseIcon size={24} /> : <Menu size={24} />}
             </Button>
           </Container>
-
-          <Button
-            variant="transparent"
-            shorter
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((prev) => !prev)}
-            className="text-primary lg:hidden"
-          >
-            {open ? <CloseIcon size={24} /> : <Menu size={24} />}
-          </Button>
         </Container>
       </GeneralSpacer>
 
@@ -106,18 +114,20 @@ export const Navbar = () => {
                 </Link>
               ))}
             </Container>
-            <Container className="mt-3 flex flex-col gap-3">
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => goTo(LIST_PROPERTY_ROUTE)}
-              >
-                List a property
-              </Button>
-              <Button fullWidth onClick={() => goTo(RENT_HOME_ROUTE)}>
-                Rent a home
-              </Button>
-            </Container>
+            {isSignedIn ? null : (
+              <Container className="mt-3 flex flex-col gap-3">
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+                >
+                  List a property
+                </Button>
+                <Button fullWidth onClick={() => goTo(RENT_HOME_ROUTE)}>
+                  Rent a home
+                </Button>
+              </Container>
+            )}
           </GeneralSpacer>
         </Container>
       )}

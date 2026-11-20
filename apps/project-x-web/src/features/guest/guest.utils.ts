@@ -1,3 +1,14 @@
+import { LISTING_FILTER_KEYS } from "./guest.constants";
+import type { ListingFilters } from "./guest.types";
+
+/** Picks the supported listing filters out of the page's URL query. */
+export const getListingFilters = (searchParams: URLSearchParams): ListingFilters =>
+  LISTING_FILTER_KEYS.reduce<ListingFilters>((filters, key) => {
+    const value = searchParams.get(key);
+    if (value) filters[key] = value;
+    return filters;
+  }, {});
+
 const DARK = [0x12, 0x12, 0x12];
 
 const hexToRgb = (hex: string) => {

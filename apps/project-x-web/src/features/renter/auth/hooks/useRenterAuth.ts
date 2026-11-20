@@ -17,6 +17,7 @@ import {
   DEFAULT_COUNTRY_CODE,
   OTP_RESEND_SECONDS,
   RENTER_AUTH_ROUTES,
+  RENTER_HOME_ROUTE,
 } from "../renter-auth.constants";
 import {
   getPasswordError,
@@ -51,14 +52,15 @@ export const useRenterLogin = () => {
   const [payload, setPayload] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<LoginErrors>({});
 
-  // On success the auth store flips to authenticated and the layout's
-  // GuestGuard sends the renter on; unverified users verify first.
+  // Unverified users verify first; everyone else lands on the renter home.
   const { mutate, isPending } = useLoginMutation((data) => {
     if (!data.userResponse.isEmailVerified) {
       router.push(
         withEmail(RENTER_AUTH_ROUTES.verifyAccount, data.userResponse.email),
       );
+      return;
     }
+    router.replace(RENTER_HOME_ROUTE);
   });
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
