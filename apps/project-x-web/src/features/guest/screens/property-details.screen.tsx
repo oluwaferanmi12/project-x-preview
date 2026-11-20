@@ -28,6 +28,7 @@ import {
 import { toGalleryMedia, toGuestPropertyDetails } from "../guest.mappers";
 import { PLACEHOLDER_IMAGE } from "../guest.constants";
 import { PropertyDetailsTab as TabKey } from "../guest.types";
+import { useAuthStore } from "@/store/useAuthStore";
 
 function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
   const router = useRouter();
@@ -35,7 +36,16 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
   const [loginOpen, setLoginOpen] = useState(false);
   // undefined = closed, null = grid view, number = single image.
   const [gallery, setGallery] = useState<number | null | undefined>(undefined);
-  const requireLogin = () => setLoginOpen(true);
+  const isSignedIn = useAuthStore((s) => s._hasHydrated && s.isAuthenticated);
+  // Guests are asked to sign in; signed-in users get the action itself.
+  const requireLogin =
+    (action?: () => void) => () =>
+      isSignedIn ? action?.() : setLoginOpen(true);
+  // TODO: wire these once messaging, owner contact details and the
+  // "add review" form exist — the API exposes none of them yet.
+  const handleAddReview = requireLogin();
+  const handleMessage = requireLogin();
+  const handleCall = requireLogin();
   const { data: listing, isLoading, isError } = useGetPublishedListing(propertyId);
   const { data: listings } = useGetPublishedListings(1);
 
@@ -122,7 +132,7 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
                 {tab === "details" ? (
                   <PropertyDetailsTab property={property} />
                 ) : (
-                  <PropertyReviewsTab onAddReview={requireLogin} />
+                  <PropertyReviewsTab onAddReview={handleAddReview} />
                 )}
               </Container>
             </Container>
@@ -137,14 +147,14 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
               <PropertyAgentCard
                 property={property}
                 className="order-4 hidden lg:block"
-                onMessage={requireLogin}
-                onCall={requireLogin}
+                onMessage={handleMessage}
+                onCall={handleCall}
               />
               <PropertyMapCard
                 property={property}
                 className="order-5"
-                onMessage={requireLogin}
-                onCall={requireLogin}
+                onMessage={handleMessage}
+                onCall={handleCall}
               />
               <PropertyCheckoutCard className="order-7" />
             </Container>
@@ -165,7 +175,7 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
         </Container>
       </GeneralSpacer>
       <HomeFooter />
-      {loginOpen && <LoginRequiredModal onClose={() => setLoginOpen(false)} />}
+      {loginOpen && !isSignedIn && <LoginRequiredModal onClose={() => setLoginOpen(false)} />}
       {gallery !== undefined && (
         <PropertyGalleryModal
           items={media}
