@@ -2,6 +2,7 @@ import type { ListingResponse } from "@/features/home-owner/properties/types/pro
 import type {
   ReviewedProperty,
   ReviewItem,
+  ReviewReply,
 } from "@/features/home-owner/reviews/data/reviews.mock";
 import { getInitials } from "@repo/utils";
 import { REVIEW_CATEGORIES } from "./guest.constants";
@@ -11,6 +12,7 @@ import type {
   GuestPropertyDetails,
   ListingReview,
   ListingReviewSummary,
+  ReviewComment,
 } from "./guest.types";
 
 export const PLACEHOLDER_IMAGE = "/guest/property-placeholder.png";
@@ -162,8 +164,6 @@ export const toReviewItem = (review: ListingReview): ReviewItem => ({
   comment: review.reviewText ?? "",
   likes: review.likeCount,
   replies: review.commentCount,
-  // Reply threads aren't loaded yet; never fall back to placeholder replies.
-  thread: [],
 });
 
 /** API summary -> the shape RatingBreakdown expects. */
@@ -181,4 +181,14 @@ export const toReviewSummary = (
     score: summary.ratingBreakdown?.[breakdownKey] ?? 0,
   })),
   reviews: [],
+});
+
+/** API comment -> a reply in the review thread. Comments can't be liked. */
+export const toReviewReply = (comment: ReviewComment): ReviewReply => ({
+  id: comment.id,
+  author: comment.author?.name || "Anonymous",
+  initials: nameInitials(comment.author?.name ?? "") || "?",
+  date: formatDate(comment.createdAt),
+  comment: comment.content,
+  likes: 0,
 });

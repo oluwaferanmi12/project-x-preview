@@ -6,17 +6,6 @@ import type {
 } from "@/features/home-owner/reviews/data/reviews.mock";
 import { StarRating } from "@/features/home-owner/reviews/components/star-rating";
 
-// Placeholder until reply threads come from the API.
-const FALLBACK_REPLIES: ReviewReply[] = Array.from({ length: 4 }, (_, index) => ({
-  id: `reply-${index + 1}`,
-  author: "Adedibu Galatia",
-  initials: "AG",
-  date: "5 Apr, 2025",
-  comment:
-    "Great location and very responsive landlord. The unit could use a little more lighting in the kitchen but overall a solid place.",
-  likes: 12,
-}));
-
 const Avatar = ({ initials }: { initials: string }) => (
   <Container className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-p50">
     <Text as="span" variant="bodyRegular" className="font-bold" tone="p300">
@@ -83,18 +72,25 @@ export const PropertyReviewRow = ({
   review,
   expanded = false,
   onView,
+  replies = [],
+  repliesLoading = false,
 }: {
   review: ReviewItem;
   expanded?: boolean;
   onView?: () => void;
+  /** The review's comments, oldest first, shown under it when expanded. */
+  replies?: ReviewReply[];
+  repliesLoading?: boolean;
 }) => {
-  const replies = review.thread ?? FALLBACK_REPLIES;
+  const hasReplies = replies.length > 0;
 
   return (
     <Container className="border-b border-line py-4 last:border-b-0">
       {expanded ? (
         <Container className="relative flex gap-3 pb-4">
-          <Container className="absolute bottom-0 left-5 top-12 w-px bg-line" />
+          {hasReplies && (
+            <Container className="absolute bottom-0 left-5 top-12 w-px bg-line" />
+          )}
           <Avatar initials={review.initials} />
           <Container className="min-w-0 flex-1">
             <ReviewHeader review={review} />
@@ -118,6 +114,12 @@ export const PropertyReviewRow = ({
           </Text>
           <ReviewCounts review={review} onView={onView} />
         </Container>
+      )}
+
+      {expanded && !hasReplies && (
+        <Text variant="body-xs" tone="secondary" className="pl-13">
+          {repliesLoading ? "Loading comments..." : "No comments yet."}
+        </Text>
       )}
 
       {expanded &&
@@ -144,9 +146,11 @@ export const PropertyReviewRow = ({
                 <Text variant="body-sm" tone="primary" className="mt-2">
                   {reply.comment}
                 </Text>
-                <Container className="mt-3 text-secondary">
-                  <LikeCount count={reply.likes} />
-                </Container>
+                {reply.likes > 0 && (
+                  <Container className="mt-3 text-secondary">
+                    <LikeCount count={reply.likes} />
+                  </Container>
+                )}
               </Container>
             </Container>
           );

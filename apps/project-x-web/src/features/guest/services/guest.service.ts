@@ -8,6 +8,7 @@ import {
   ListingReview,
   ListingReviewPage,
   ListingReviewSummary,
+  ReviewComment,
 } from "../guest.types";
 
 export const LISTINGS_PAGE_SIZE = 10;
@@ -76,4 +77,21 @@ export const addListingReview = async ({
 }): Promise<ListingReview> => {
   const result = await apiClient.post(`/reviews/listings/${listingId}`, payload);
   return result.data.data;
+};
+
+export const REVIEW_COMMENTS_PAGE_SIZE = 20;
+
+export const getReviewComments = async ({
+  reviewId,
+  page = 1,
+  pageSize = REVIEW_COMMENTS_PAGE_SIZE,
+}: {
+  reviewId: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<ReviewComment[]> => {
+  const result = await apiClient.get(`/reviews/${reviewId}/comments`, {
+    params: { page, pageSize },
+  });
+  return result.data.data ?? [];
 };

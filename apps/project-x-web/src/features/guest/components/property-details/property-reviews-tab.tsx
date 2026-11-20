@@ -11,12 +11,49 @@ import {
   MetricBand,
   RatingBreakdown,
 } from "@/features/home-owner/reviews/components/review-summary";
+import type { ReviewItem } from "@/features/home-owner/reviews/data/reviews.mock";
 import {
   useGetListingReviews,
   useGetListingReviewSummary,
+  useGetReviewComments,
 } from "../../hooks/guest.hooks";
-import { toReviewItem, toReviewSummary } from "../../guest.mappers";
+import {
+  toReviewItem,
+  toReviewReply,
+  toReviewSummary,
+} from "../../guest.mappers";
 import { PropertyReviewRow } from "./property-review-row";
+
+/** A review row that loads its comments once it is opened. */
+const ReviewWithComments = ({
+  review,
+  expanded,
+  onView,
+}: {
+  review: ReviewItem;
+  expanded: boolean;
+  onView: () => void;
+}) => {
+  const { data: comments, isLoading } = useGetReviewComments(
+    review.id,
+    expanded,
+  );
+  // The API returns newest first; a thread reads oldest first.
+  const replies = useMemo(
+    () => (comments ?? []).map(toReviewReply).reverse(),
+    [comments],
+  );
+
+  return (
+    <PropertyReviewRow
+      review={review}
+      expanded={expanded}
+      onView={onView}
+      replies={replies}
+      repliesLoading={isLoading}
+    />
+  );
+};
 
 export const PropertyReviewsTab = ({
   listingId,
@@ -107,7 +144,7 @@ export const PropertyReviewsTab = ({
           ) : (
             reviews.map((review) => (
               <Container key={review.id} id={`review-${review.id}`}>
-                <PropertyReviewRow
+                <ReviewWithComments
                   review={review}
                   expanded={expandedId === review.id}
                   onView={() => setExpandedId(review.id)}

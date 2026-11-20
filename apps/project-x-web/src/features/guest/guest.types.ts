@@ -62,6 +62,16 @@ export interface ListingReview {
   updatedAt: string | null;
 }
 
+/** A comment on a review, from GET /reviews/{reviewId}/comments. */
+export interface ReviewComment {
+  id: string;
+  reviewId: string;
+  author: { id: string; name: string };
+  content: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
 export interface ListingReviewPage {
   reviews: ListingReview[];
   totalPages: number;

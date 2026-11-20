@@ -13,6 +13,7 @@ import {
   getListingReviewSummary,
   getPublishedListing,
   getPublishedListings,
+  getReviewComments,
 } from "../services/guest.service";
 import type { ListingFilters, ListingReview } from "../guest.types";
 
@@ -77,5 +78,15 @@ export const useAddListingReview = (
       onSuccess(review);
     },
     meta: { errorTitle: "Could not add your review" },
+  });
+};
+
+/** Comments on one review; only fetched while that review is open. */
+export const useGetReviewComments = (reviewId: string, enabled: boolean) => {
+  return useQuery({
+    queryKey: ["review-comments", reviewId],
+    queryFn: () => getReviewComments({ reviewId }),
+    enabled: enabled && !!reviewId,
+    meta: { errorTitle: "Could not load comments" },
   });
 };
