@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { Container, Text } from "@repo/ui";
 import { ProfileSwitchWrapper } from "@/features/home-owner/navbar/profile-switch-wrapper";
 import { LogoutWrapper } from "@/features/home-owner/navbar/logout-wrapper";
-import { RENTER_HOME_ROUTE } from "@/features/renter/auth/renter-auth.constants";
+import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
 import { RENTER_MENU_LINKS } from "./renter-menu.constants";
 import { RenterMenuHeader } from "./renter-menu-header";
 
@@ -92,7 +92,7 @@ export const RenterMobileDrawer = ({
           <Container className="my-4 border-y border-line py-4">
             <ProfileSwitchWrapper />
           </Container>
-          <LogoutWrapper redirectTo={RENTER_HOME_ROUTE} />
+          <LogoutWrapper redirectTo={RENTER_AUTH_ROUTES.login} />
         </Container>
       </Container>
     </>

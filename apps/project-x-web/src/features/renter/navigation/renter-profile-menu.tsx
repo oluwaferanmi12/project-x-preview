@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ProfileDropdown } from "@/features/home-owner/navbar/profile-dropdown";
-import { RENTER_HOME_ROUTE } from "@/features/renter/auth/renter-auth.constants";
+import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
 import { RENTER_MENU_LINKS } from "./renter-menu.constants";
 import { RenterMenuHeader } from "./renter-menu-header";
 
@@ -14,7 +14,7 @@ export const RenterProfileMenu = ({ children }: { children: ReactNode }) => {
   return (
     <ProfileDropdown
       header={<RenterMenuHeader />}
-      logoutRedirectTo={RENTER_HOME_ROUTE}
+      logoutRedirectTo={RENTER_AUTH_ROUTES.login}
       items={RENTER_MENU_LINKS.map(({ label, href, icon: Icon }) => ({
         key: href,
         label,

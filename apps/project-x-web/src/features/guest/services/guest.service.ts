@@ -1,9 +1,13 @@
 import { apiClient } from "@/services";
 import {
+  AddReviewPayload,
   Coverage,
   GuestListingDetails,
   GuestPropertyListing,
   ListingFilters,
+  ListingReview,
+  ListingReviewPage,
+  ListingReviewSummary,
 } from "../guest.types";
 
 export const LISTINGS_PAGE_SIZE = 10;
@@ -33,5 +37,43 @@ export const getPublishedListing = async (
 
 export const getCoverage = async (): Promise<Coverage[]> => {
   const result = await apiClient.get("/coverage/states");
+  return result.data.data;
+};
+
+export const REVIEWS_PAGE_SIZE = 8;
+
+export const getListingReviews = async ({
+  listingId,
+  page,
+  pageSize = REVIEWS_PAGE_SIZE,
+}: {
+  listingId: string;
+  page: number;
+  pageSize?: number;
+}): Promise<ListingReviewPage> => {
+  const result = await apiClient.get(`/reviews/listings/${listingId}`, {
+    params: { page, pageSize },
+  });
+  return {
+    reviews: result.data.data ?? [],
+    totalPages: result.data.metadata?.totalPages ?? 0,
+  };
+};
+
+export const getListingReviewSummary = async (
+  listingId: string,
+): Promise<ListingReviewSummary> => {
+  const result = await apiClient.get(`/reviews/listings/${listingId}/summary`);
+  return result.data.data;
+};
+
+export const addListingReview = async ({
+  listingId,
+  payload,
+}: {
+  listingId: string;
+  payload: AddReviewPayload;
+}): Promise<ListingReview> => {
+  const result = await apiClient.post(`/reviews/listings/${listingId}`, payload);
   return result.data.data;
 };

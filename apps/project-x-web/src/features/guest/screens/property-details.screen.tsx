@@ -20,6 +20,8 @@ import {
   PropertyMapCard,
 } from "../components/property-details/property-sidebar";
 import { LoginRequiredModal } from "../components/property-details/login-required-modal";
+import { AddReviewModal } from "../components/property-details/add-review-modal";
+import { ReviewSuccessModal } from "../components/property-details/review-success-modal";
 import { PropertyGalleryModal } from "../components/property-details/property-gallery-modal";
 import {
   useGetPublishedListing,
@@ -34,6 +36,9 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<TabKey>("details");
   const [loginOpen, setLoginOpen] = useState(false);
+  const [addReviewOpen, setAddReviewOpen] = useState(false);
+  const [addedReviewId, setAddedReviewId] = useState<string | null>(null);
+  const [focusReviewId, setFocusReviewId] = useState<string | null>(null);
   // undefined = closed, null = grid view, number = single image.
   const [gallery, setGallery] = useState<number | null | undefined>(undefined);
   const isSignedIn = useAuthStore((s) => s._hasHydrated && s.isAuthenticated);
@@ -41,9 +46,9 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
   const requireLogin =
     (action?: () => void) => () =>
       isSignedIn ? action?.() : setLoginOpen(true);
-  // TODO: wire these once messaging, owner contact details and the
-  // "add review" form exist — the API exposes none of them yet.
-  const handleAddReview = requireLogin();
+  const handleAddReview = requireLogin(() => setAddReviewOpen(true));
+  // TODO: wire these once messaging and owner contact details exist —
+  // the API exposes neither yet.
   const handleMessage = requireLogin();
   const handleCall = requireLogin();
   const { data: listing, isLoading, isError } = useGetPublishedListing(propertyId);
@@ -132,7 +137,13 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
                 {tab === "details" ? (
                   <PropertyDetailsTab property={property} />
                 ) : (
-                  <PropertyReviewsTab onAddReview={handleAddReview} />
+                  <PropertyReviewsTab
+                    // Remount on "View review" so the new review starts expanded.
+                    key={focusReviewId ?? "reviews"}
+                    listingId={propertyId}
+                    onAddReview={handleAddReview}
+                    focusReviewId={focusReviewId}
+                  />
                 )}
               </Container>
             </Container>
@@ -176,6 +187,26 @@ function PropertyDetailsScreen({ propertyId }: { propertyId: string }) {
       </GeneralSpacer>
       <HomeFooter />
       {loginOpen && !isSignedIn && <LoginRequiredModal onClose={() => setLoginOpen(false)} />}
+      {addReviewOpen && isSignedIn && (
+        <AddReviewModal
+          listingId={propertyId}
+          onClose={() => setAddReviewOpen(false)}
+          onAdded={(review) => {
+            setAddReviewOpen(false);
+            setAddedReviewId(review.id);
+          }}
+        />
+      )}
+      {addedReviewId && (
+        <ReviewSuccessModal
+          onClose={() => setAddedReviewId(null)}
+          onViewReview={() => {
+            setFocusReviewId(addedReviewId);
+            setTab("reviews");
+            setAddedReviewId(null);
+          }}
+        />
+      )}
       {gallery !== undefined && (
         <PropertyGalleryModal
           items={media}

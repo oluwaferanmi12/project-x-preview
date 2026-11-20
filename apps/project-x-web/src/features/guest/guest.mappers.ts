@@ -1,8 +1,16 @@
 import type { ListingResponse } from "@/features/home-owner/properties/types/property.types";
 import type {
+  ReviewedProperty,
+  ReviewItem,
+} from "@/features/home-owner/reviews/data/reviews.mock";
+import { getInitials } from "@repo/utils";
+import { REVIEW_CATEGORIES } from "./guest.constants";
+import type {
   GalleryMedia,
   GuestListingDetails,
   GuestPropertyDetails,
+  ListingReview,
+  ListingReviewSummary,
 } from "./guest.types";
 
 export const PLACEHOLDER_IMAGE = "/guest/property-placeholder.png";
@@ -137,4 +145,40 @@ export const toGuestPropertyDetails = (
     lastName: "Lister",
     role: listing.relationshipType === "AGENT" ? "Agent" : "Owner",
   },
+});
+
+const nameInitials = (fullName: string) => {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  return getInitials(parts[0], parts.length > 1 ? parts[parts.length - 1] : "");
+};
+
+/** API review -> the row shape the shared review components render. */
+export const toReviewItem = (review: ListingReview): ReviewItem => ({
+  id: review.id,
+  author: review.reviewer?.name || "Anonymous",
+  initials: nameInitials(review.reviewer?.name ?? "") || "?",
+  date: formatDate(review.createdAt),
+  rating: review.overallRating,
+  comment: review.reviewText ?? "",
+  likes: review.likeCount,
+  replies: review.commentCount,
+  // Reply threads aren't loaded yet; never fall back to placeholder replies.
+  thread: [],
+});
+
+/** API summary -> the shape RatingBreakdown expects. */
+export const toReviewSummary = (
+  summary: ListingReviewSummary,
+): ReviewedProperty => ({
+  id: summary.listingId,
+  title: "",
+  address: "",
+  image: "",
+  rating: summary.averageRating,
+  totalReviews: summary.totalReviews,
+  categories: REVIEW_CATEGORIES.map(({ label, breakdownKey }) => ({
+    label,
+    score: summary.ratingBreakdown?.[breakdownKey] ?? 0,
+  })),
+  reviews: [],
 });
