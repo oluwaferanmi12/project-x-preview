@@ -11,15 +11,21 @@ function GuestLoader() {
   );
 }
 
-export function GuestGuard({ children }: { children: React.ReactNode }) {
+export function GuestGuard({
+  children,
+  redirectTo = "/dashboard",
+}: {
+  children: React.ReactNode;
+  redirectTo?: string;
+}) {
   const { isAuthenticated, _hasHydrated  } = useAuthStore();
   const router = useRouter();
 
   useEffect(() => {
     if (_hasHydrated && isAuthenticated) {
-      router.replace("/dashboard");
+      router.replace(redirectTo);
     }
-  }, [_hasHydrated, isAuthenticated, router]);
+  }, [_hasHydrated, isAuthenticated, router, redirectTo]);
 
   // Wait for Zustand to rehydrate — prevents the auth page from flashing
   // before the redirect fires for already-authenticated users

@@ -44,9 +44,10 @@ export const useRefreshTokenMutation = () =>
     meta: { errorTitle: "Session refresh failed" },
   });
 
-export const useGenerateOtpMutation = () =>
+export const useGenerateOtpMutation = (sc?: (data: any) => void) =>
   useMutation({
-    mutationFn: generateOtp,
+    mutationFn: (email: string) => generateOtp(email),
+    onSuccess: sc,
     meta: { errorTitle: "Could not send verification code" },
   });
 

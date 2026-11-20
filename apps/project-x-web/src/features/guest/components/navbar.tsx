@@ -4,7 +4,12 @@ import { useState } from "react";
 import { CloseIcon, LogoPlaceholderIcon, Menu } from "@repo/icons";
 import { Button, Container, GeneralSpacer, Text } from "@repo/ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
+
+// "List a property" → home-owner auth flow; "Rent a home" → renter auth flow.
+const LIST_PROPERTY_ROUTE = "/login";
+const RENT_HOME_ROUTE = RENTER_AUTH_ROUTES.login;
 
 const NAV_ITEMS = [
   { text: "Available Properties", link: "/available-properties" },
@@ -16,6 +21,11 @@ const NAV_ITEMS = [
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const goTo = (route: string) => {
+    setOpen(false);
+    router.push(route);
+  };
   const isActive = (link: string) => !!link && pathname.startsWith(link);
 
   return (
@@ -43,10 +53,19 @@ export const Navbar = () => {
           </Container>
 
           <Container className="hidden items-center gap-5 lg:flex">
-            <Button variant="secondary" shorter title="List a property">
+            <Button
+              variant="secondary"
+              shorter
+              title="List a property"
+              onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+            >
               List a property
             </Button>
-            <Button shorter title="Rent a home">
+            <Button
+              shorter
+              title="Rent a home"
+              onClick={() => goTo(RENT_HOME_ROUTE)}
+            >
               Rent a home
             </Button>
           </Container>
@@ -88,10 +107,16 @@ export const Navbar = () => {
               ))}
             </Container>
             <Container className="mt-3 flex flex-col gap-3">
-              <Button variant="secondary" fullWidth>
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+              >
                 List a property
               </Button>
-              <Button fullWidth>Rent a home</Button>
+              <Button fullWidth onClick={() => goTo(RENT_HOME_ROUTE)}>
+                Rent a home
+              </Button>
             </Container>
           </GeneralSpacer>
         </Container>

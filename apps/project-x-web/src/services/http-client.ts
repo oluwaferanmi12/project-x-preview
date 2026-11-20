@@ -9,6 +9,14 @@ import { useSessionExpiredStore } from "@/store/useSessionExpiredStore";
 
 const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
+// Without a base URL, requests resolve against the Next app itself and come
+// back as HTML pages, which surfaces later as confusing "undefined data" errors.
+if (!baseURL && process.env.NODE_ENV !== "production") {
+  console.error(
+    "[http-client] NEXT_PUBLIC_API_BASE_URL is not set. Add it to apps/project-x-web/.env and restart the dev server.",
+  );
+}
+
 // ─── Token helpers (read from Zustand store, not localStorage directly) ───────
 
 const getAccessToken = () => useAuthStore.getState().accessToken;

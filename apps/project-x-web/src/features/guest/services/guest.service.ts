@@ -11,8 +11,9 @@ export const getPublishedListings = async ({
   page: number;
   pageSize?: number;
 }): Promise<GuestPropertyListing[]> => {
-  const result = await apiClient.get("/properties", {
-    params: { status: "PUBLISHED", page, pageSize },
+  // Public (no-auth) endpoint — only returns published listings.
+  const result = await apiClient.get("/available-properties", {
+    params: { page, pageSize },
   });
   return result.data.data;
 };
@@ -20,7 +21,7 @@ export const getPublishedListings = async ({
 export const getPublishedListing = async (
   id: string,
 ): Promise<ListingResponse> => {
-  const result = await apiClient.get(`/properties/${id}`);
+  const result = await apiClient.get(`/available-properties/${id}`);
   return result.data.data;
 };
 

@@ -8,7 +8,7 @@ export interface GuestPropertyOwner {
   avatar: string | null;
 }
 
-/** A listing from the public /properties list: the full listing plus its owner and cover image. */
+/** A listing from the public /available-properties list: the full listing plus its owner and cover image. */
 export interface GuestPropertyListing extends ListingResponse {
   owner: GuestPropertyOwner;
   coverImageUrl: string;
