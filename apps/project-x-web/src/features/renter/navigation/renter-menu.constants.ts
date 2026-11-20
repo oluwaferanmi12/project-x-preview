@@ -7,8 +7,8 @@ export type RenterMenuLink = {
   icon: ComponentType<{ size?: number; className?: string }>;
 };
 
-// TODO: these renter pages are not built yet.
 export const RENTER_MENU_LINKS: RenterMenuLink[] = [
+  // TODO: the renter profile page hasn't been designed yet.
   { label: "Profile", href: "/renter/profile", icon: ProfileIcon },
   {
     label: "Saved Properties",

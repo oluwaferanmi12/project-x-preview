@@ -5,6 +5,8 @@ export type InputProps = ComponentPropsWithoutRef<"input"> & {
   hideLabel?: boolean;
   error?: ReactNode;
   rightIcon?: ReactNode;
+  /** Decorative icon inside the field on the left (e.g. a search glass). */
+  leftIcon?: ReactNode;
 };
 
 export type OtpFieldProps = {

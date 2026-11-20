@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
 import { PublicShell } from "@/features/guest/components/public-shell";
-import { RenterAuthLayout } from "@/features/renter/auth/renter-auth-layout";
 
-// Renter ("Rent a home") auth + onboarding. Home owners use the original
-// flow under (auth) — "List a property".
+// Renter ("Rent a home") area: auth, onboarding and account pages, all in the
+// public site chrome. Home owners use the original flow under (auth).
 export default function RenterLayout({ children }: { children: ReactNode }) {
-  return (
-    <PublicShell>
-      <RenterAuthLayout>{children}</RenterAuthLayout>
-    </PublicShell>
-  );
+  return <PublicShell>{children}</PublicShell>;
 }
