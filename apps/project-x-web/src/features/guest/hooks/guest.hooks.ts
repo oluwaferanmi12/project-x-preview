@@ -15,15 +15,25 @@ import {
   getPublishedListings,
   getReviewComments,
 } from "../services/guest.service";
-import type { ListingFilters, ListingReview } from "../guest.types";
+import type { Coords } from "@/context/CurrentLocationContext";
+import type { AvailablePropertyFilters, ListingReview } from "../guest.types";
 
 export const useGetPublishedListings = (
   page: number,
-  filters: ListingFilters = {},
+  {
+    filters = {},
+    near = null,
+    enabled = true,
+  }: {
+    filters?: AvailablePropertyFilters;
+    near?: Coords | null;
+    enabled?: boolean;
+  } = {},
 ) => {
   return useQuery({
-    queryKey: ["guest-listings", page, filters],
-    queryFn: () => getPublishedListings({ page, filters }),
+    queryKey: ["guest-listings", page, filters, near],
+    queryFn: () => getPublishedListings({ page, filters, near }),
+    enabled,
     placeholderData: keepPreviousData,
     meta: { errorTitle: "Could not load properties" },
   });

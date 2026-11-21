@@ -3,14 +3,26 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Container, GeneralSpacer, Text } from "@repo/ui";
+import { useCurrentLocation } from "@/context/CurrentLocationContext";
 import { AvailablePropertyListing } from "../components/properties/available-property-listing";
 import { FilterSearch } from "../components/filter-search";
-import { getListingFilters } from "../guest.utils";
+import { filtersFromSearchParams, hasActiveFilters } from "../guest.utils";
 
 function AvailablePropertiesScreen() {
+  // The URL holds the filters, so a search can be shared, bookmarked or
+  // reached from the homepage search bar.
   const searchParams = useSearchParams();
-  const filters = useMemo(() => getListingFilters(searchParams), [searchParams]);
-  const hasFilters = Object.keys(filters).length > 0;
+  const filters = useMemo(
+    () => filtersFromSearchParams(searchParams),
+    [searchParams],
+  );
+  const { coords } = useCurrentLocation();
+
+  const summary = hasActiveFilters(filters)
+    ? "Showing properties that match your search"
+    : coords
+      ? "Showing available properties closest to you"
+      : "Showing all available properties";
 
   return (
     <Container>
@@ -20,12 +32,15 @@ function AvailablePropertiesScreen() {
             Available properties
           </Text>
           <Container className="mt-6">
-            <FilterSearch inAvailableProperties />
+            {/* Remount when the URL changes (e.g. Back) so the fields match it. */}
+            <FilterSearch
+              key={searchParams.toString()}
+              inAvailableProperties
+              initialFilters={filters}
+            />
           </Container>
           <Text variant="body-sm" tone="primary" className="mb-6 mt-8">
-            {hasFilters
-              ? "Showing properties that match your preferences"
-              : "Showing all available properties"}
+            {summary}
           </Text>
           <AvailablePropertyListing filters={filters} />
         </Container>
