@@ -1,6 +1,5 @@
 import type {
   AddReviewPayload,
-  ListingFilterKey,
   ReviewRatingBreakdown,
 } from "./guest.types";
 
@@ -162,18 +161,6 @@ export const FAQ_ITEMS = [
     answer:
       "Listing costs depend on your plan. Visit our pricing page for the latest details.",
   },
-];
-
-export const LISTING_FILTER_KEYS: ListingFilterKey[] = [
-  "stateId",
-  "lgaId",
-  "neighbourhood",
-  "propertyTypeIds",
-  "bedroomCounts",
-  "bathroomCounts",
-  "toiletCounts",
-  "minRent",
-  "maxRent",
 ];
 
 /** Review categories: the form question, the payload field, and the summary label. */

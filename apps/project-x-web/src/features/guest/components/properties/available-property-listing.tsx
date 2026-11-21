@@ -1,7 +1,9 @@
 import { Container, Text } from "@repo/ui";
 import { PropertyCardSkeleton } from "@/features/home-owner/properties/components/property-card-skeleton";
+import { useCurrentLocation } from "@/context/CurrentLocationContext";
+import type { AvailablePropertyFilters } from "../../guest.types";
 import { useGetPublishedListings } from "../../hooks/guest.hooks";
-import type { ListingFilters } from "../../guest.types";
+import { hasActiveFilters } from "../../guest.utils";
 import { PropertyListingCard } from "../homepage/property-listing-card";
 
 const SKELETON_COUNT = 8;
@@ -11,14 +13,24 @@ const GRID_CLASS =
 export const AvailablePropertyListing = ({
   filters,
 }: {
-  filters?: ListingFilters;
+  filters?: AvailablePropertyFilters;
 }) => {
-  const { data: properties, isLoading, isError } = useGetPublishedListings(
-    1,
+  const { coords, permission, loading } = useCurrentLocation();
+  // Wait until we know whether there's a location to send, so a visitor who
+  // already allowed it doesn't get the list loaded twice (without, then with).
+  const locationReady =
+    permission !== "unknown" && !(permission === "granted" && loading);
+  const {
+    data: properties,
+    isPending,
+    isError,
+  } = useGetPublishedListings(1, {
     filters,
-  );
+    near: coords,
+    enabled: locationReady,
+  });
 
-  return isLoading ? (
+  return isPending ? (
     <Container className={GRID_CLASS}>
       {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
         <PropertyCardSkeleton key={index} />
@@ -34,8 +46,8 @@ export const AvailablePropertyListing = ({
     <Text variant="body-sm" tone="secondary" className="py-16 text-center">
       {isError
         ? "We couldn't load properties right now. Please try again."
-        : filters && Object.keys(filters).length > 0
-          ? "No properties match your preferences yet. Try widening your search."
+        : filters && hasActiveFilters(filters)
+          ? "No properties match your search. Try removing a filter."
           : "No properties are available yet."}
     </Text>
   );

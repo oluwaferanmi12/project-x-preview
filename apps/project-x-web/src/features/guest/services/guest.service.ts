@@ -1,15 +1,17 @@
 import { apiClient } from "@/services";
+import type { Coords } from "@/context/CurrentLocationContext";
 import {
   AddReviewPayload,
+  AvailablePropertyFilters,
   Coverage,
   GuestListingDetails,
   GuestPropertyListing,
-  ListingFilters,
   ListingReview,
   ListingReviewPage,
   ListingReviewSummary,
   ReviewComment,
 } from "../guest.types";
+import { filtersToSearchParams } from "../guest.utils";
 
 export const LISTINGS_PAGE_SIZE = 10;
 
@@ -17,14 +19,24 @@ export const getPublishedListings = async ({
   page,
   pageSize = LISTINGS_PAGE_SIZE,
   filters = {},
+  near,
 }: {
   page: number;
   pageSize?: number;
-  filters?: ListingFilters;
+  filters?: AvailablePropertyFilters;
+  /** The visitor's location; the API then returns the closest properties first. */
+  near?: Coords | null;
 }): Promise<GuestPropertyListing[]> => {
-  // Public (no-auth) endpoint — only returns published listings.
   const result = await apiClient.get("/available-properties", {
-    params: { ...filters, page, pageSize },
+    params: {
+      ...Object.fromEntries(filtersToSearchParams(filters)),
+      ...(near && {
+        nearLatitude: near.latitude,
+        nearLongitude: near.longitude,
+      }),
+      page,
+      pageSize,
+    },
   });
   return result.data.data;
 };

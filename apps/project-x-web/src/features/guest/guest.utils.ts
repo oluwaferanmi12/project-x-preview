@@ -1,13 +1,4 @@
-import { LISTING_FILTER_KEYS } from "./guest.constants";
-import type { ListingFilters } from "./guest.types";
-
-/** Picks the supported listing filters out of the page's URL query. */
-export const getListingFilters = (searchParams: URLSearchParams): ListingFilters =>
-  LISTING_FILTER_KEYS.reduce<ListingFilters>((filters, key) => {
-    const value = searchParams.get(key);
-    if (value) filters[key] = value;
-    return filters;
-  }, {});
+import type { AvailablePropertyFilters } from "./guest.types";
 
 const DARK = [0x12, 0x12, 0x12];
 
@@ -33,3 +24,65 @@ export const buildCardGradient = (color: string, steps = 10) => {
   });
   return `linear-gradient(to bottom, ${stops.join(", ")})`;
 };
+
+const STRING_FILTERS = ["stateId", "lgaId", "neighbourhood"] as const;
+const LIST_FILTERS = ["propertyTypeIds"] as const;
+const COUNT_FILTERS = [
+  "bedroomCounts",
+  "bathroomCounts",
+  "toiletCounts",
+] as const;
+const NUMBER_FILTERS = ["minRent", "maxRent"] as const;
+
+/**
+ * Turns filters into query params, e.g. { bedroomCounts: [1, 2] } becomes
+ * "bedroomCounts=1,2". Empty values are left out. Used for both the page URL
+ * and the API request, since they share the same names.
+ */
+export const filtersToSearchParams = (filters: AvailablePropertyFilters) => {
+  const params = new URLSearchParams();
+  STRING_FILTERS.forEach((key) => {
+    const value = filters[key]?.trim();
+    if (value) params.set(key, value);
+  });
+  [...LIST_FILTERS, ...COUNT_FILTERS].forEach((key) => {
+    const values = filters[key];
+    if (values?.length) params.set(key, values.join(","));
+  });
+  NUMBER_FILTERS.forEach((key) => {
+    const value = filters[key];
+    if (value !== undefined) params.set(key, String(value));
+  });
+  return params;
+};
+
+/** The reverse of filtersToSearchParams; ignores anything malformed. */
+export const filtersFromSearchParams = (params: {
+  get: (key: string) => string | null;
+}): AvailablePropertyFilters => {
+  const filters: AvailablePropertyFilters = {};
+  STRING_FILTERS.forEach((key) => {
+    const value = params.get(key);
+    if (value) filters[key] = value;
+  });
+  LIST_FILTERS.forEach((key) => {
+    const values = params.get(key)?.split(",").filter(Boolean);
+    if (values?.length) filters[key] = values;
+  });
+  COUNT_FILTERS.forEach((key) => {
+    const values = params
+      .get(key)
+      ?.split(",")
+      .map(Number)
+      .filter((count) => Number.isInteger(count) && count > 0);
+    if (values?.length) filters[key] = values;
+  });
+  NUMBER_FILTERS.forEach((key) => {
+    const value = Number(params.get(key));
+    if (params.get(key) && Number.isFinite(value)) filters[key] = value;
+  });
+  return filters;
+};
+
+export const hasActiveFilters = (filters: AvailablePropertyFilters) =>
+  filtersToSearchParams(filters).size > 0;

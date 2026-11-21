@@ -15,20 +15,6 @@ export interface GuestPropertyListing extends ListingResponse {
   neighbourhood: string;
 }
 
-/** Filters accepted by GET /available-properties (all optional). */
-export type ListingFilterKey =
-  | "stateId"
-  | "lgaId"
-  | "neighbourhood"
-  | "propertyTypeIds"
-  | "bedroomCounts"
-  | "bathroomCounts"
-  | "toiletCounts"
-  | "minRent"
-  | "maxRent";
-
-export type ListingFilters = Partial<Record<ListingFilterKey, string>>;
-
 /**
  * A single published listing from GET /available-properties/{id}.
  * When `exactAddressShared` is false the API nulls addressLine, landmark,
@@ -136,4 +122,21 @@ export interface Coverage {
   mapKey: string;
   imageUrl: string;
   availableListingCount: number;
+}
+
+/**
+ * Filters for GET /available-properties. The keys match the API's query
+ * params and the /available-properties page URL, so one set of names is used
+ * everywhere. Leave a key out to not filter by it.
+ */
+export interface AvailablePropertyFilters {
+  stateId?: string;
+  lgaId?: string;
+  neighbourhood?: string;
+  propertyTypeIds?: string[];
+  bedroomCounts?: number[];
+  bathroomCounts?: number[];
+  toiletCounts?: number[];
+  minRent?: number;
+  maxRent?: number;
 }
