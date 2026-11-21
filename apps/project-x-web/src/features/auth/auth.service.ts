@@ -22,8 +22,8 @@ export const refreshToken = async () => {
   return result.data;
 };
 
-export const generateOtp = async () => {
-  const result = await apiClient.post("/auth/generate/otp", {});
+export const generateOtp = async (email: string) => {
+  const result = await apiClient.post("/auth/generate/otp", { email });
   return result.data;
 };
 

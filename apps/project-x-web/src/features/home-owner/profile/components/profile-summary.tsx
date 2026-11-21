@@ -5,12 +5,15 @@ type ProfileSummaryProps = {
   firstName: string;
   lastName: string;
   email: string;
+  /** Show the "Active" badge beside the name. */
+  showStatus?: boolean;
 };
 
 export function ProfileSummary({
   firstName,
   lastName,
   email,
+  showStatus = true,
 }: ProfileSummaryProps) {
   return (
     <Container
@@ -37,7 +40,7 @@ export function ProfileSummary({
           {email}
         </Text>
       </Container>
-      <ActiveBadge />
+      {showStatus && <ActiveBadge />}
       <Container
         className="pointer-events-none absolute top-0 right-0 h-[84px] w-[225px] max-[900px]:w-[150px] max-[900px]:opacity-50 max-[640px]:hidden [&>span]:absolute [&>span]:text-[28px]"
         aria-hidden="true"

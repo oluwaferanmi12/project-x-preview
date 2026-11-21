@@ -11,15 +11,21 @@ function AuthLoader() {
   );
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({
+  children,
+  redirectTo = "/login",
+}: {
+  children: React.ReactNode;
+  redirectTo?: string;
+}) {
   const { isAuthenticated, _hasHydrated } = useAuthStore();
   const router = useRouter();
 
   useEffect(() => {
     if (_hasHydrated && !isAuthenticated) {
-      router.replace("/login");
+      router.replace(redirectTo);
     }
-  }, [_hasHydrated, isAuthenticated, router]);
+  }, [_hasHydrated, isAuthenticated, router, redirectTo]);
 
   // Show loader until hydration is complete so we never flash a redirect
   // before the persisted auth state has been restored from localStorage

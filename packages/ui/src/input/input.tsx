@@ -15,6 +15,7 @@ export const Input = ({
   hideLabel = false,
   error,
   rightIcon,
+  leftIcon,
   className,
   ...props
 }: InputProps) => {
@@ -30,6 +31,7 @@ export const Input = ({
     "bg-surface outline-none focus:border-p75 focus:border-2 text-primary text-[16px] md:text-sm p-3 border border-line rounded-2xl font-sans w-full",
     hasError ? "placeholder:text-d300" : "placeholder:text-secondary",
     rightIcon || isPasswordField ? "pr-10" : "",
+    leftIcon ? "pl-10" : "",
     className ?? "",
   ]
     .join(" ")
@@ -43,6 +45,11 @@ export const Input = ({
         </Text>
       </Container>
       <Container className="relative">
+        {leftIcon ? (
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secondary">
+            {leftIcon}
+          </span>
+        ) : null}
         <input
           aria-invalid={hasError || undefined}
           className={inputClasses}

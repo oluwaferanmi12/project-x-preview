@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Location, PurpleHouseIllus, SearchIcon } from "@repo/icons";
+import { Location, LockIcon, PurpleHouseIllus, SearchIcon } from "@repo/icons";
 import { Button, Container, Text } from "@repo/ui";
 import { AgentCard } from "@/features/home-owner/properties/components/nuggets/agent-card";
 import { GuestPropertyDetails } from "../../guest.types";
@@ -39,13 +39,20 @@ export const PropertyMapCard = ({
   className?: string;
 } & ContactActions) => (
   <Container className={`overflow-hidden rounded-xl bg-surface ${className}`}>
-    <Container className="relative h-50 w-full bg-muted lg:h-40">
+    <Container
+      className={`relative w-full overflow-hidden bg-muted lg:h-40 ${property.isAddressShared ? "h-50" : "h-64"}`}
+    >
       <Image
         src="/property-map.png"
-        alt="Property location map"
+        alt={
+          property.isAddressShared
+            ? "Property location map"
+            : "Map hidden: exact location not disclosed"
+        }
         fill
-        className="object-cover"
+        className={`object-cover ${property.isAddressShared ? "" : "scale-105 blur-[2px]"}`}
       />
+      {property.isAddressShared ? null : <UndisclosedLocationOverlay />}
       {/* On mobile the agent card floats over the map; on desktop it sits above it. */}
       <Container className="absolute inset-x-0 top-1/3 shadow-lg lg:hidden">
         <AgentCard
@@ -65,6 +72,19 @@ export const PropertyMapCard = ({
         {property.location}
       </Text>
     </Container>
+  </Container>
+);
+
+// Shown when the owner/agent keeps the exact address private
+// (exactAddressShared: false). On mobile it sits below the floating agent card.
+const UndisclosedLocationOverlay = () => (
+  <Container className="absolute inset-0 flex flex-col items-center justify-end gap-3 bg-black/35 px-6 pb-4 text-center lg:justify-center lg:pb-0">
+    <Container className="flex h-10 w-10 items-center justify-center rounded-xl bg-d300 text-inverted">
+      <LockIcon size={20} />
+    </Container>
+    <Text variant="body-xs" tone="inverted" className="max-w-56">
+      House owner/Agent wants the location undisclosed
+    </Text>
   </Container>
 );
 

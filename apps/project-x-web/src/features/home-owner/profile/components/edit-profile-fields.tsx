@@ -1,11 +1,19 @@
 import { Container, Input, Select, Text } from "@repo/ui";
 import type { ProfileFormValues } from "../types/profile.types";
 
+export type EditProfileFieldOptions = {
+  /** Owners have a public profile name; renters don't. */
+  showProfileName?: boolean;
+  phoneLabel?: string;
+};
+
 export function EditProfileFields({
   defaultValues,
+  showProfileName = true,
+  phoneLabel = "Phone Number (WhatsApp Contact)",
 }: {
   defaultValues: ProfileFormValues;
-}) {
+} & EditProfileFieldOptions) {
   return (
     <>
       <Input
@@ -26,17 +34,19 @@ export function EditProfileFields({
         placeholder="Enter last name"
         autoComplete="family-name"
       />
-      <Input
-        label="Profile Name"
-        aria-label="Profile Name"
-        name="profileName"
-        defaultValue={defaultValues.profileName}
-        required
-        placeholder="Enter profile name"
-      />
+      {showProfileName && (
+        <Input
+          label="Profile Name"
+          aria-label="Profile Name"
+          name="profileName"
+          defaultValue={defaultValues.profileName}
+          required
+          placeholder="Enter profile name"
+        />
+      )}
       <Container as="fieldset" className="m-0 min-w-0 border-0 p-0">
         <Text as="legend" variant="body-sm" tone="primary" className="mb-2 p-0">
-          Phone Number (WhatsApp Contact)
+          {phoneLabel}
         </Text>
         <Container className="grid grid-cols-[120px_minmax(0,1fr)] items-end gap-2">
           <Select
@@ -50,9 +60,9 @@ export function EditProfileFields({
             ]}
           />
           <Input
-            label="Phone Number (WhatsApp Contact)"
+            label={phoneLabel}
             hideLabel
-            aria-label="WhatsApp phone number"
+            aria-label={phoneLabel}
             name="phoneNumber"
             defaultValue={defaultValues.phoneNumber}
             required

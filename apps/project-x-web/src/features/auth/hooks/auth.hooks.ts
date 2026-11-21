@@ -44,9 +44,10 @@ export const useRefreshTokenMutation = () =>
     meta: { errorTitle: "Session refresh failed" },
   });
 
-export const useGenerateOtpMutation = () =>
+export const useGenerateOtpMutation = (sc?: (data: any) => void) =>
   useMutation({
-    mutationFn: generateOtp,
+    mutationFn: (email: string) => generateOtp(email),
+    onSuccess: sc,
     meta: { errorTitle: "Could not send verification code" },
   });
 
@@ -91,14 +92,17 @@ export const useGetAuthenticatedUserMutation = (sc: (data: any) => void) =>
     meta: { errorTitle: "Sign-in failed" },
   });
 
-export const useLogout = (sc?: (data: any) => void) => {
+export const useLogout = (
+  sc?: (data: any) => void,
+  redirectTo: string = "/login",
+) => {
   const router = useRouter();
   const { logout: logoutFn } = useAuthStore();
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
       logoutFn();
-      router.replace("/login");
+      router.replace(redirectTo);
     },
     meta: { errorTitle: "Logout failed" },
   });

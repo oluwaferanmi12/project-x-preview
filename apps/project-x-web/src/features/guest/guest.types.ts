@@ -8,11 +8,91 @@ export interface GuestPropertyOwner {
   avatar: string | null;
 }
 
-/** A listing from the public /properties list: the full listing plus its owner and cover image. */
+/** A listing from the public /available-properties list: the full listing plus its owner and cover image. */
 export interface GuestPropertyListing extends ListingResponse {
   owner: GuestPropertyOwner;
   coverImageUrl: string;
   neighbourhood: string;
+}
+
+/** Filters accepted by GET /available-properties (all optional). */
+export type ListingFilterKey =
+  | "stateId"
+  | "lgaId"
+  | "neighbourhood"
+  | "propertyTypeIds"
+  | "bedroomCounts"
+  | "bathroomCounts"
+  | "toiletCounts"
+  | "minRent"
+  | "maxRent";
+
+export type ListingFilters = Partial<Record<ListingFilterKey, string>>;
+
+/**
+ * A single published listing from GET /available-properties/{id}.
+ * When `exactAddressShared` is false the API nulls addressLine, landmark,
+ * latitude and longitude; state, LGA and neighbourhood stay visible.
+ */
+export interface GuestListingDetails extends ListingResponse {
+  exactAddressShared: boolean | null;
+  neighbourhood: string | null;
+}
+
+/** Per-category scores, as returned by the reviews API. */
+export interface ReviewRatingBreakdown {
+  cleanliness: number;
+  communication: number;
+  accuracy: number;
+  valueForMoney: number;
+}
+
+/** A review from GET /reviews/listings/{listingId}. */
+export interface ListingReview {
+  id: string;
+  listingId: string;
+  reviewer: { id: string; name: string };
+  overallRating: number;
+  ratingBreakdown: ReviewRatingBreakdown;
+  reviewText: string | null;
+  likeCount: number;
+  commentCount: number;
+  likedByCurrentUser: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+/** A comment on a review, from GET /reviews/{reviewId}/comments. */
+export interface ReviewComment {
+  id: string;
+  reviewId: string;
+  author: { id: string; name: string };
+  content: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface ListingReviewPage {
+  reviews: ListingReview[];
+  totalPages: number;
+}
+
+/** GET /reviews/listings/{listingId}/summary */
+export interface ListingReviewSummary {
+  listingId: string;
+  totalReviews: number;
+  averageRating: number;
+  ratingBreakdown: ReviewRatingBreakdown;
+}
+
+/** POST /reviews/listings/{listingId} */
+export interface AddReviewPayload {
+  overallRating: number;
+  cleanlinessRating: number;
+  communicationRating: number;
+  accuracyRating: number;
+  valueForMoneyRating: number;
+  reviewText: string;
 }
 
 export type PropertyDetailsTab = "details" | "reviews";
@@ -23,6 +103,8 @@ export interface GuestPropertyDetails {
   period: "annually" | "bi-annually" | "monthly";
   date: string;
   location: string;
+  /** False when the owner/agent chose to keep the exact location private. */
+  isAddressShared: boolean;
   type: string;
   beds: number;
   baths: number;

@@ -62,7 +62,7 @@ export const PropertyListingCard = ({
 
       <Container className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {[
-          { icon: "🏠", label: property.propertyTypeName },
+          { icon: "🏠", label: property.propertyTypeName || "Property" },
           { icon: "🛏️", label: `${property.bedroomCount} Beds` },
           { icon: "🛁", label: `${property.bathroomCount} Baths` },
         ].map((item) => (

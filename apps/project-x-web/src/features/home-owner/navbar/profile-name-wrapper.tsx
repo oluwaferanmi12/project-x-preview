@@ -2,7 +2,12 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { Container, Text } from "@repo/ui";
 import { getInitials } from "@repo/utils";
 
-export const ProfileNameWrapper = () => {
+export const ProfileNameWrapper = ({
+  subtitle = "Agent",
+}: {
+  /** Line under the name; pass null to show the name only. */
+  subtitle?: string | null;
+}) => {
   const { user } = useAuthStore();
   return (
     <Container className="rounded-2xl bg-surface p-2 flex items-center gap-2.5 min-w-0">
@@ -15,9 +20,11 @@ export const ProfileNameWrapper = () => {
         <Text variant="h5" className="text-primary truncate w-full">
           {user?.firstName + " " + user?.lastName}
         </Text>
-        <Text tone="secondary" variant="body-sm" className="truncate w-full">
-          Agent
-        </Text>
+        {subtitle ? (
+          <Text tone="secondary" variant="body-sm" className="truncate w-full">
+            {subtitle}
+          </Text>
+        ) : null}
       </Container>
     </Container>
   );

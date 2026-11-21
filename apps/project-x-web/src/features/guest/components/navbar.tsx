@@ -4,7 +4,15 @@ import { useState } from "react";
 import { CloseIcon, LogoPlaceholderIcon, Menu } from "@repo/icons";
 import { Button, Container, GeneralSpacer, Text } from "@repo/ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
+import { useAuthStore } from "@/store/useAuthStore";
+import { NavbarProfileActions } from "./navbar-profile-actions";
+import { RenterMobileDrawer } from "@/features/renter/navigation/renter-mobile-drawer";
+
+// "List a property" → home-owner auth flow; "Rent a home" → renter auth flow.
+const LIST_PROPERTY_ROUTE = "/login";
+const RENT_HOME_ROUTE = RENTER_AUTH_ROUTES.login;
 
 const NAV_ITEMS = [
   { text: "Available Properties", link: "/available-properties" },
@@ -16,7 +24,13 @@ const NAV_ITEMS = [
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const goTo = (route: string) => {
+    setOpen(false);
+    router.push(route);
+  };
   const isActive = (link: string) => !!link && pathname.startsWith(link);
+  const isSignedIn = useAuthStore((s) => s._hasHydrated && s.isAuthenticated);
 
   return (
     <Container className="sticky top-0 z-60 bg-surface py-4.5">
@@ -42,29 +56,52 @@ export const Navbar = () => {
             ))}
           </Container>
 
-          <Container className="hidden items-center gap-5 lg:flex">
-            <Button variant="secondary" shorter title="List a property">
-              List a property
-            </Button>
-            <Button shorter title="Rent a home">
-              Rent a home
+          {isSignedIn ? null : (
+            <Container className="hidden items-center gap-5 lg:flex">
+              <Button
+                variant="secondary"
+                shorter
+                title="List a property"
+                onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+              >
+                List a property
+              </Button>
+              <Button
+                shorter
+                title="Rent a home"
+                onClick={() => goTo(RENT_HOME_ROUTE)}
+              >
+                Rent a home
+              </Button>
+            </Container>
+          )}
+
+          <Container className="flex items-center gap-2">
+            {isSignedIn ? <NavbarProfileActions /> : null}
+            <Button
+              variant="transparent"
+              shorter
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              onClick={() => setOpen((prev) => !prev)}
+              className="text-primary lg:hidden"
+            >
+              {open ? <CloseIcon size={24} /> : <Menu size={24} />}
             </Button>
           </Container>
-
-          <Button
-            variant="transparent"
-            shorter
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((prev) => !prev)}
-            className="text-primary lg:hidden"
-          >
-            {open ? <CloseIcon size={24} /> : <Menu size={24} />}
-          </Button>
         </Container>
       </GeneralSpacer>
 
-      {open && (
+      {isSignedIn ? (
+        <RenterMobileDrawer
+          open={open}
+          onClose={() => setOpen(false)}
+          onNavigate={goTo}
+          siteLinks={NAV_ITEMS}
+        />
+      ) : null}
+
+      {open && !isSignedIn && (
         <Container className="absolute inset-x-0 top-full z-50 border-t border-line bg-surface pb-5 shadow-lg lg:hidden">
           <GeneralSpacer>
             <Container className="flex flex-col pt-2">
@@ -87,12 +124,20 @@ export const Navbar = () => {
                 </Link>
               ))}
             </Container>
-            <Container className="mt-3 flex flex-col gap-3">
-              <Button variant="secondary" fullWidth>
-                List a property
-              </Button>
-              <Button fullWidth>Rent a home</Button>
-            </Container>
+            {isSignedIn ? null : (
+              <Container className="mt-3 flex flex-col gap-3">
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+                >
+                  List a property
+                </Button>
+                <Button fullWidth onClick={() => goTo(RENT_HOME_ROUTE)}>
+                  Rent a home
+                </Button>
+              </Container>
+            )}
           </GeneralSpacer>
         </Container>
       )}

@@ -1,11 +1,17 @@
 "use client";
 
+import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { Container, GeneralSpacer, Text } from "@repo/ui";
-import { HomeFooter } from "../components/homepage/footer";
 import { AvailablePropertyListing } from "../components/properties/available-property-listing";
 import { FilterSearch } from "../components/filter-search";
+import { getListingFilters } from "../guest.utils";
 
 function AvailablePropertiesScreen() {
+  const searchParams = useSearchParams();
+  const filters = useMemo(() => getListingFilters(searchParams), [searchParams]);
+  const hasFilters = Object.keys(filters).length > 0;
+
   return (
     <Container>
       <GeneralSpacer>
@@ -17,9 +23,11 @@ function AvailablePropertiesScreen() {
             <FilterSearch inAvailableProperties />
           </Container>
           <Text variant="body-sm" tone="primary" className="mb-6 mt-8">
-            Showing all available properties
+            {hasFilters
+              ? "Showing properties that match your preferences"
+              : "Showing all available properties"}
           </Text>
-          <AvailablePropertyListing />
+          <AvailablePropertyListing filters={filters} />
         </Container>
       </GeneralSpacer>
     </Container>

@@ -1,3 +1,9 @@
+import type {
+  AddReviewPayload,
+  ListingFilterKey,
+  ReviewRatingBreakdown,
+} from "./guest.types";
+
 export const PLACEHOLDER_IMAGE = "/guest/property-placeholder.png";
 
 // The coverage API's mapKey -> the map SVG's ISO 3166-2 id.
@@ -157,3 +163,50 @@ export const FAQ_ITEMS = [
       "Listing costs depend on your plan. Visit our pricing page for the latest details.",
   },
 ];
+
+export const LISTING_FILTER_KEYS: ListingFilterKey[] = [
+  "stateId",
+  "lgaId",
+  "neighbourhood",
+  "propertyTypeIds",
+  "bedroomCounts",
+  "bathroomCounts",
+  "toiletCounts",
+  "minRent",
+  "maxRent",
+];
+
+/** Review categories: the form question, the payload field, and the summary label. */
+export const REVIEW_CATEGORIES: {
+  field: Exclude<keyof AddReviewPayload, "overallRating" | "reviewText">;
+  breakdownKey: keyof ReviewRatingBreakdown;
+  question: string;
+  label: string;
+}[] = [
+  {
+    field: "cleanlinessRating",
+    breakdownKey: "cleanliness",
+    question: "Cleanliness",
+    label: "Cleanliness",
+  },
+  {
+    field: "communicationRating",
+    breakdownKey: "communication",
+    question: "Owner/Agent’s communication",
+    label: "Communication",
+  },
+  {
+    field: "accuracyRating",
+    breakdownKey: "accuracy",
+    question: "Property post accuracy",
+    label: "Accuracy",
+  },
+  {
+    field: "valueForMoneyRating",
+    breakdownKey: "valueForMoney",
+    question: "Property’s value for money",
+    label: "Value for money",
+  },
+];
+
+export const RATING_SCALE = [1, 2, 3, 4, 5] as const;
