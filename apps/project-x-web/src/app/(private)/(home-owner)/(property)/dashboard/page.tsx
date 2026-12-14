@@ -1,14 +1,7 @@
-import { Container, Text } from "@repo/ui";
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Dashboard" };
-
+// The dashboard is hidden for now: home owners land on their properties.
+// Keeps old links and bookmarks to /dashboard working.
 export default function DashboardPage() {
-  return (
-    <Container className="min-h-[90vh] pb-10">
-      <Text variant="h3" tone="primary">
-        Dashboard
-      </Text>
-    </Container>
-  );
+  redirect("/properties");
 }

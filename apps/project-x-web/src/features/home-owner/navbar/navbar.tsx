@@ -6,7 +6,6 @@ import { ProfileDropdown } from "./profile-dropdown";
 import { usePathname } from "next/navigation";
 
 import {
-  DashIcon,
   BuildingIcon,
   OutlineStar,
   OutlineMessages,
@@ -30,11 +29,6 @@ type NavbarProps = {
 };
 
 const navLinks: NavLink[] = [
-  {
-    icon: DashIcon,
-    label: "Dashboard",
-    href: "/dashboard",
-  },
   {
     icon: BuildingIcon,
     label: "Properties",

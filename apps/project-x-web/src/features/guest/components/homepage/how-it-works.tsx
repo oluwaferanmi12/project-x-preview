@@ -1,10 +1,16 @@
 import { Container, GeneralSpacer, Text } from "@repo/ui";
+import Link from "next/link";
 import { HomePill } from "./home-pill";
 import { getImageProps, type StaticImageData } from "next/image";
 import RenterImage from "@/assets/images/renter-image.jpg";
 import ListerImage from "@/assets/images/property-lister.jpg";
 import { NextIcon } from "@repo/icons";
 import { figmaGradient, type Rgb } from "@/features/guest/lib/figma-gradient";
+import { RENTER_AUTH_ROUTES } from "@/features/renter/auth/renter-auth.constants";
+
+// Each card opens the sign-in for its side of the app.
+const RENTER_LOGIN_ROUTE = RENTER_AUTH_ROUTES.login;
+const LISTER_LOGIN_ROUTE = "/login";
 
 // The source photos are 9–13 MB, so a raw url() would ship them as-is. This
 // goes through the same optimizer as <Image> and hands the result to CSS.
@@ -51,6 +57,8 @@ type HowItWorksCardProps = {
   tabClassName: string;
   /** Background class for the tilted bottom-right corner, e.g. "bg-s500". */
   cornerClassName: string;
+  /** Where the whole card links to. */
+  href: string;
 };
 
 // The photo is decorative; the card's text carries the content.
@@ -62,41 +70,47 @@ const HowItWorksCard = ({
   description,
   tabClassName,
   cornerClassName,
+  href,
 }: HowItWorksCardProps) => (
-  <Container
-    className="relative lg:min-h-147.5 min-h-126.25 min-w-0 flex-1 flex items-center justify-center rounded-4xl bg-cover bg-center overflow-hidden bg-no-repeat"
-    style={{ backgroundImage: toBackgroundImage(image) }}
+  <Link
+    href={href}
+    className="group flex w-full min-w-0 flex-1 rounded-4xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-p300"
   >
     <Container
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 rounded-[inherit]"
-      style={{ background: gradient }}
-    />
-    <Container
-      className={`${tabClassName} rounded-br-4xl absolute top-0 left-0 lg:px-12  lg:py-6 px-6 py-4`}
+      className="relative lg:min-h-147.5 min-h-126.25 min-w-0 flex-1 flex items-center justify-center rounded-4xl bg-cover bg-center overflow-hidden bg-no-repeat"
+      style={{ backgroundImage: toBackgroundImage(image) }}
     >
-      <Text variant="h3" tone="inverted">
-        {label}
-      </Text>
+      <Container
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[inherit]"
+        style={{ background: gradient }}
+      />
+      <Container
+        className={`${tabClassName} rounded-br-4xl absolute top-0 left-0 lg:px-12  lg:py-6 px-6 py-4`}
+      >
+        <Text variant="h3" tone="inverted">
+          {label}
+        </Text>
+      </Container>
+      {/* Tilted corner: a rounded block rotated 8° about its top-left corner,
+          oversized so the card's overflow-hidden clips it to the corner. */}
+      <Container
+        aria-hidden="true"
+        className={`${cornerClassName} rounded-tl-4xl absolute top-[calc(100%-94px)] left-[calc(100%-133px)] h-36 w-52 origin-top-left rotate-8`}
+      />
+      <Container className="bg-muted px-3.5 py-1.5 rounded-lg absolute bottom-6 right-12 transition-transform group-hover:translate-x-1">
+        <NextIcon className="text-primary" />
+      </Container>
+      <Container className="z-10 lg:mx-12 mx-6 flex flex-col gap-2">
+        <Text variant="h1" tone="inverted">
+          {heading}
+        </Text>
+        <Text tone="inverted" variant="bodyRegular">
+          {description}
+        </Text>
+      </Container>
     </Container>
-    {/* Tilted corner: a rounded block rotated 8° about its top-left corner,
-        oversized so the card's overflow-hidden clips it to the corner. */}
-    <Container
-      aria-hidden="true"
-      className={`${cornerClassName} rounded-tl-4xl absolute top-[calc(100%-94px)] left-[calc(100%-133px)] h-36 w-52 origin-top-left rotate-8`}
-    />
-    <Container className="bg-muted px-3.5 py-1.5 rounded-lg absolute bottom-6 right-12">
-      <NextIcon className="text-primary" />
-    </Container>
-    <Container className="z-10 lg:mx-12 mx-6 flex flex-col gap-2">
-      <Text variant="h1" tone="inverted">
-        {heading}
-      </Text>
-      <Text tone="inverted" variant="bodyRegular">
-        {description}
-      </Text>
-    </Container>
-  </Container>
+  </Link>
 );
 
 export const HowItWorks = ({ noPadding }: { noPadding?: boolean }) => {
@@ -127,6 +141,7 @@ export const HowItWorks = ({ noPadding }: { noPadding?: boolean }) => {
             description="Explore properties across Nigeria with the information you need to make better decisions. Compare options, save your favourites and connect directly with owners and agents."
             tabClassName="bg-s300"
             cornerClassName="bg-s500"
+            href={RENTER_LOGIN_ROUTE}
           />
           <HowItWorksCard
             image={ListerImage}
@@ -136,6 +151,7 @@ export const HowItWorks = ({ noPadding }: { noPadding?: boolean }) => {
             description="Showcase your property with complete information, reach interested house seekers and build trust through verified information and reviews."
             tabClassName="bg-p300"
             cornerClassName="bg-p500"
+            href={LISTER_LOGIN_ROUTE}
           />
         </Container>
       </Container>

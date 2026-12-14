@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Container, Switch, Text } from "@repo/ui";
 import { ProfileNameWrapper } from "./profile-name-wrapper";
 import {
+  BookmarkIcon,
   ProfileIcon,
   SettingsIcon,
   SubscriptionIcon,
@@ -50,6 +51,12 @@ export const ProfileDropdown = ({
       label: "Profile",
       onClick: () => router.push("/profile"),
       icon: <ProfileIcon size={20} className="text-p300" />,
+    },
+    {
+      key: "saved-properties",
+      label: "Saved Properties",
+      onClick: () => router.push("/saved-properties"),
+      icon: <BookmarkIcon size={20} className="text-p300" />,
     },
     {
       key: "subscription",

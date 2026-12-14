@@ -11,7 +11,7 @@ export const RENTER_MENU_LINKS: RenterMenuLink[] = [
   { label: "Profile", href: "/renter/profile", icon: ProfileIcon },
   {
     label: "Saved Properties",
-    href: "/renter/saved-properties",
+    href: "/saved-properties",
     icon: BookmarkIcon,
   },
   {

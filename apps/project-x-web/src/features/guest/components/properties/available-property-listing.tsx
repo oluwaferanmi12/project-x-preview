@@ -23,6 +23,7 @@ export const AvailablePropertyListing = ({
   const {
     data: properties,
     isPending,
+    isPlaceholderData,
     isError,
   } = useGetPublishedListings(1, {
     filters,
@@ -30,8 +31,10 @@ export const AvailablePropertyListing = ({
     enabled: locationReady,
   });
 
-  return isPending ? (
-    <Container className={GRID_CLASS}>
+  // isPlaceholderData: the filters changed and the previous results are only
+  // being shown while the new ones load, so show skeletons instead.
+  return isPending || isPlaceholderData ? (
+    <Container className={GRID_CLASS} aria-busy="true">
       {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
         <PropertyCardSkeleton key={index} />
       ))}

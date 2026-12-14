@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Container, Text, Switch } from "@repo/ui";
 import {
-  DashIcon,
+  BookmarkIcon,
   BuildingIcon,
   OutlineStar,
   OutlineMessages,
@@ -25,7 +25,6 @@ type NavLink = {
 };
 
 const navLinks: NavLink[] = [
-  { icon: DashIcon, label: "Dashboard", href: "/dashboard" },
   { icon: BuildingIcon, label: "Properties", href: "/properties" },
   { icon: OutlineStar, label: "Reviews", href: "/reviews" },
   { icon: OutlineMessages, label: "Messages", href: "/messages" },
@@ -33,6 +32,7 @@ const navLinks: NavLink[] = [
 
 const bottomLinks: NavLink[] = [
   { icon: ProfileIcon, label: "Profile", href: "/profile" },
+  { icon: BookmarkIcon, label: "Saved Properties", href: "/saved-properties" },
   { icon: SubscriptionIcon, label: "Subscription", href: "/subscription" },
   { icon: SettingsIcon, label: "Settings", href: "/settings" },
 ];

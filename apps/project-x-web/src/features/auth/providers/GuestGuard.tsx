@@ -13,7 +13,7 @@ function GuestLoader() {
 
 export function GuestGuard({
   children,
-  redirectTo = "/dashboard",
+  redirectTo = "/properties",
   entryOnly = false,
 }: {
   children: React.ReactNode;

@@ -46,7 +46,7 @@ export const useLogin = () => {
     useGetAuthenticatedUserMutation((user) => {
       // Only now — after user details are confirmed — do we fully authenticate
       setAuth(user, useAuthStore.getState().accessToken!);
-      router.replace("/");
+      router.replace("/properties");
     });
 
   const [payload, setPayload] = useState({ email: "", password: "" });

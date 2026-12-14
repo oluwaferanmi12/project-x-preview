@@ -1,7 +1,7 @@
 "use client";
 
 import { OutlineStar } from "@repo/icons";
-import { PropertyCollection } from "../components/property-collection";
+import { PropertyCollection } from "@/features/general/components/property-collection";
 import { useGetReviewedProperties } from "../hooks/renter-account.hooks";
 
 export function ReviewedPropertiesScreen() {

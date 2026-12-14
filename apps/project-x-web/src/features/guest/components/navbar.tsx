@@ -32,8 +32,23 @@ export const Navbar = () => {
   const isActive = (link: string) => !!link && pathname.startsWith(link);
   const isSignedIn = useAuthStore((s) => s._hasHydrated && s.isAuthenticated);
 
+  // Mobile menu toggle, shown to everyone below lg: signed-in users get the
+  // renter drawer, guests get the dropdown with the auth buttons.
+  const menuButton = (
+    <Button
+      variant="transparent"
+      shorter
+      aria-label={open ? "Close menu" : "Open menu"}
+      aria-expanded={open}
+      onClick={() => setOpen((prev) => !prev)}
+      className="text-primary lg:hidden"
+    >
+      {open ? <CloseIcon size={24} /> : <Menu size={24} />}
+    </Button>
+  );
+
   return (
-    <Container className="sticky top-0 z-60 bg-surface py-4.5">
+    <Container className="sticky top-0 z-60 bg-surface py-4.5 ">
       <GeneralSpacer>
         <Container className="flex items-center justify-between">
           <Link href="/" aria-label="Go to home page">
@@ -47,7 +62,7 @@ export const Navbar = () => {
                   <Text
                     variant="action-button"
                     tone="p300"
-                    className={`transition-colors group-hover:!text-s300 ${isActive(item.link) ? "!text-s300" : ""}`}
+                    className={`transition-colors group-hover:text-s300! ${isActive(item.link) ? "text-s300!" : ""}`}
                   >
                     {item.text}
                   </Text>
@@ -56,39 +71,33 @@ export const Navbar = () => {
             ))}
           </Container>
 
-          {isSignedIn ? null : (
-            <Container className="hidden items-center gap-5 lg:flex">
-              <Button
-                variant="secondary"
-                shorter
-                title="List a property"
-                onClick={() => goTo(LIST_PROPERTY_ROUTE)}
-              >
-                List a property
-              </Button>
-              <Button
-                shorter
-                title="Rent a home"
-                onClick={() => goTo(RENT_HOME_ROUTE)}
-              >
-                Rent a home
-              </Button>
+          {isSignedIn ? (
+            <Container className="flex items-center gap-2">
+              <NavbarProfileActions />
+              {menuButton}
             </Container>
+          ) : (
+            <>
+              <Container className="hidden items-center gap-5 lg:flex">
+                <Button
+                  variant="secondary"
+                  shorter
+                  title="List a property"
+                  onClick={() => goTo(LIST_PROPERTY_ROUTE)}
+                >
+                  List a property
+                </Button>
+                <Button
+                  shorter
+                  title="Rent a home"
+                  onClick={() => goTo(RENT_HOME_ROUTE)}
+                >
+                  Rent a home
+                </Button>
+              </Container>
+              {menuButton}
+            </>
           )}
-
-          <Container className="flex items-center gap-2">
-            {isSignedIn ? <NavbarProfileActions /> : null}
-            <Button
-              variant="transparent"
-              shorter
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              onClick={() => setOpen((prev) => !prev)}
-              className="text-primary lg:hidden"
-            >
-              {open ? <CloseIcon size={24} /> : <Menu size={24} />}
-            </Button>
-          </Container>
         </Container>
       </GeneralSpacer>
 

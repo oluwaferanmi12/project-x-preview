@@ -1,8 +1,8 @@
 "use client";
 
 import { BookmarkIcon } from "@repo/icons";
-import { PropertyCollection } from "../components/property-collection";
-import { useGetSavedProperties } from "../hooks/renter-account.hooks";
+import { PropertyCollection } from "@/features/general/components/property-collection";
+import { useGetSavedProperties } from "../hooks/saved-properties.hooks";
 
 export function SavedPropertiesScreen() {
   const { data, isLoading, isError } = useGetSavedProperties();
